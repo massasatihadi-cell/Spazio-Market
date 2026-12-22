@@ -1,1 +1,110 @@
 
+<!DOCTYPE html>
+<!-- saved from url=(0050)file:///C:/Users/user/Downloads/Spazio_Market.html -->
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spazio Market — إدارة الحسابات (USD / SYP)</title>
+  <style>
+    :root { --y-bg:#fffbeb; --y-soft:#fef3c7; --y-main:#facc15; --y-deep:#eab308; --y-dark:#854d0e; --ink:#1c1917; --border:#fde047; }
+    * { box-sizing:border-box; }
+    body { font-family:Tahoma,Arial,sans-serif; background:linear-gradient(180deg,#fef9c3 0%,var(--y-bg) 45%,#fefce8 100%); margin:0; padding:20px; color:var(--ink); }
+    .box { max-width:1180px; margin:auto; background:#fff; padding:24px; border-radius:16px; border:2px solid var(--y-main); box-shadow:0 10px 28px rgba(133,77,14,.12); }
+    .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; padding:14px 18px; border-radius:12px; background:var(--y-main); }
+    .brand-title { font-size:24px; font-weight:900; }
+    .brand-sub { font-size:13px; color:var(--y-dark); font-weight:bold; }
+    .vault-box { background:linear-gradient(135deg,#422006,#713f12); color:#fef08a; border:2px solid var(--y-main); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+    .vault-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+    .vault-item { background:rgba(254,240,138,.12); border:1px solid rgba(250,204,21,.45); border-radius:10px; padding:12px; }
+    .vault-item strong { display:block; font-size:18px; color:#fff; margin-top:4px; }
+    .fx-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; align-items:end; background:var(--y-bg); border:1.5px solid var(--y-deep); border-radius:12px; padding:12px 14px; margin-bottom:18px; }
+    .fx-result { background:#422006; color:#fde047; padding:10px 12px; border-radius:8px; font-weight:bold; text-align:center; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-bottom:18px; }
+    .curr-box { border-radius:12px; padding:16px; border:2px solid var(--y-deep); background:linear-gradient(135deg,#fde047,#facc15); }
+    .persons-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+    .p-card { border:1.5px solid var(--border); border-radius:12px; padding:14px; background:var(--y-bg); }
+    .p-row { display:flex; justify-content:space-between; font-size:13px; margin:5px 0; }
+    form { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; background:var(--y-soft); padding:14px; border-radius:12px; border:1.5px solid var(--y-deep); margin-bottom:16px; }
+    input,select,button { padding:10px 12px; border-radius:8px; border:1px solid #d97706; font-size:14px; font-family:inherit; background:#fff; }
+    button { background:#ca8a04; color:#fff; border:none; cursor:pointer; font-weight:bold; }
+    .btn-sec { background:#422006; color:#fef08a; }
+    .del { background:#b91c1c; padding:6px 10px; font-size:12px; }
+    table { width:100%; border-collapse:collapse; min-width:720px; }
+    th,td { padding:10px; border-bottom:1px solid var(--y-soft); text-align:center; font-size:13px; }
+    th { background:#422006; color:#fde047; }
+    .table-wrap { overflow-x:auto; }
+    @media (max-width:900px) { .grid-2,.persons-grid,.vault-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <div><div class="brand-title">Spazio Market</div><div class="brand-sub">إدارة الحسابات (USD / SYP) — شام كاش، هادي، مصطفى</div></div>
+      <div><button type="button" class="btn-sec" onclick="exportJson()">تصدير JSON</button></div>
+    </div>
+    <div class="vault-box">
+      <strong>مجموع الصناديق (الخزينة — مقبوضات فقط)</strong>
+      <div class="vault-grid">
+        <div class="vault-item"><span>كاش دولار</span><strong id="vaultUsd">0 USD</strong></div>
+        <div class="vault-item"><span>كاش سوري</span><strong id="vaultSyp">0 SYP</strong></div>
+        <div class="vault-item"><span>الإجمالي بالليرة السورية</span><strong id="vaultTotalSyp">0 SYP</strong></div>
+      </div>
+    </div>
+    <div class="fx-bar">
+      <div><label>سعر الصرف (1 USD = SYP)</label><input id="fxRate" type="number" step="any" oninput="calcFx()"></div>
+      <div><label>المبلغ</label><input id="fxAmt" type="number" step="any" oninput="calcFx()"></div>
+      <div><label>الاتجاه</label><select id="fxDir" onchange="calcFx()"><option value="u2s">USD إلى SYP</option><option value="s2u">SYP إلى USD</option></select></div>
+      <div class="fx-result" id="fxOut">الناتج: 0</div>
+    </div>
+    <div class="grid-2">
+      <div class="curr-box"><h3>USD</h3><div>مقبوضات: <strong id="usdIn">0</strong> | مدفوعات: <strong id="usdOut">0</strong> | صافي: <strong id="usdNet">0</strong></div><div>شام كاش مقبوضات: <strong id="usdShamIn">0</strong> | مدفوعات: <strong id="usdShamOut">0</strong></div></div>
+      <div class="curr-box"><h3>SYP</h3><div>مقبوضات: <strong id="sypIn">0</strong> | مدفوعات: <strong id="sypOut">0</strong> | صافي: <strong id="sypNet">0</strong></div><div>شام كاش مقبوضات: <strong id="sypShamIn">0</strong> | مدفوعات: <strong id="sypShamOut">0</strong></div></div>
+    </div>
+    <div class="persons-grid">
+      <div class="p-card"><h4>شام كاش</h4><div class="p-row"><span>USD مقبوضات:</span><strong id="scUsdIn">0</strong></div><div class="p-row"><span>USD مدفوعات:</span><strong id="scUsdOut">0</strong></div><div class="p-row"><span>SYP مقبوضات:</span><strong id="scSypIn">0</strong></div><div class="p-row"><span>SYP مدفوعات:</span><strong id="scSypOut">0</strong></div></div>
+      <div class="p-card"><h4>هادي</h4><div class="p-row"><span>مسحوب USD:</span><strong id="hadiWithUsd">0</strong></div><div class="p-row"><span>مدفوع USD:</span><strong id="hadiPaidUsd">0</strong></div><div class="p-row"><span>مسحوب SYP:</span><strong id="hadiWithSyp">0</strong></div><div class="p-row"><span>مدفوع SYP:</span><strong id="hadiPaidSyp">0</strong></div></div>
+      <div class="p-card"><h4>مصطفى</h4><div class="p-row"><span>مسحوب USD:</span><strong id="mustafaWithUsd">0</strong></div><div class="p-row"><span>مدفوع USD:</span><strong id="mustafaPaidUsd">0</strong></div><div class="p-row"><span>مسحوب SYP:</span><strong id="mustafaWithSyp">0</strong></div><div class="p-row"><span>مدفوع SYP:</span><strong id="mustafaPaidSyp">0</strong></div></div>
+    </div>
+    <form id="txForm">
+      <select id="category"><option value="sham_in">مقبوضات شام كاش</option><option value="sham_out">مدفوعات شام كاش</option><option value="hadi_with">المسحوب من هادي</option><option value="hadi_paid">المدفوع من هادي</option><option value="mustafa_with">المسحوب من مصطفى</option><option value="mustafa_paid">المدفوع من مصطفى</option><option value="cash_in">مقبوضات كاش</option><option value="cash_out">مدفوعات كاش</option></select>
+      <select id="curr"><option value="USD">USD</option><option value="SYP">SYP</option></select>
+      <input id="amt" type="number" step="any" min="0.0001" placeholder="المبلغ" required="">
+      <input id="note" type="text" placeholder="البيان" required="">
+      <input id="date" type="date" required="">
+      <button type="submit">إضافة</button>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البند</th><th>العملة</th><th>المبلغ</th><th>البيان</th><th>حذف</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <script>
+    const KEY='spazio_market_v1', FX_KEY='spazio_fx_v1';
+    const LABELS={sham_in:['مقبوضات شام كاش','in'],sham_out:['مدفوعات شام كاش','out'],hadi_with:['المسحوب من هادي','out'],hadi_paid:['المدفوع من هادي','in'],mustafa_with:['المسحوب من مصطفى','out'],mustafa_paid:['المدفوع من مصطفى','in'],cash_in:['مقبوضات كاش','in'],cash_out:['مدفوعات كاش','out']};
+    let data=JSON.parse(localStorage.getItem(KEY)||'[]'), vault={u:0,s:0};
+    document.getElementById('date').valueAsDate=new Date();
+    const fxSaved=localStorage.getItem(FX_KEY); if(fxSaved) document.getElementById('fxRate').value=fxSaved;
+    const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+    function calcFx(){
+      const r=parseFloat(document.getElementById('fxRate').value), a=parseFloat(document.getElementById('fxAmt').value), d=document.getElementById('fxDir').value;
+      if(!isNaN(r)&&r>0) localStorage.setItem(FX_KEY,r);
+      document.getElementById('vaultTotalSyp').textContent=fmt(vault.s+(!isNaN(r)&&r>0?vault.u*r:0))+' SYP';
+      document.getElementById('fxOut').textContent=(!isNaN(r)&&r>0&&!isNaN(a)&&a>0)?'الناتج: '+fmt(d==='u2s'?a*r:a/r)+(d==='u2s'?' SYP':' USD'):'الناتج: 0';
+    }
+    function render(){
+      const s={uIn:0,uOut:0,sIn:0,sOut:0,uScIn:0,uScOut:0,sScIn:0,sScOut:0,hWU:0,hPU:0,hWS:0,hPS:0,mWU:0,mPU:0,mWS:0,mPS:0};
+      data.forEach(t=>{const u=t.curr==='USD',[ ,f]=LABELS[t.category]||['','in'];if(u)f==='in'?s.uIn+=t.amt:s.uOut+=t.amt;else f==='in'?s.sIn+=t.amt:s.sOut+=t.amt;if(t.category==='sham_in')u?s.uScIn+=t.amt:s.sScIn+=t.amt;if(t.category==='sham_out')u?s.uScOut+=t.amt:s.sScOut+=t.amt;if(t.category==='hadi_with')u?s.hWU+=t.amt:s.hWS+=t.amt;if(t.category==='hadi_paid')u?s.hPU+=t.amt:s.hPS+=t.amt;if(t.category==='mustafa_with')u?s.mWU+=t.amt:s.mWS+=t.amt;if(t.category==='mustafa_paid')u?s.mPU+=t.amt:s.mPS+=t.amt;});
+      vault={u:s.uIn,s:s.sIn};
+      document.getElementById('vaultUsd').textContent=fmt(s.uIn)+' USD'; document.getElementById('vaultSyp').textContent=fmt(s.sIn)+' SYP';
+      usdIn.textContent=fmt(s.uIn); usdOut.textContent=fmt(s.uOut); usdNet.textContent=fmt(s.uIn-s.uOut); usdShamIn.textContent=fmt(s.uScIn); usdShamOut.textContent=fmt(s.uScOut);
+      sypIn.textContent=fmt(s.sIn); sypOut.textContent=fmt(s.sOut); sypNet.textContent=fmt(s.sIn-s.sOut); sypShamIn.textContent=fmt(s.sScIn); sypShamOut.textContent=fmt(s.sScOut);
+      scUsdIn.textContent=fmt(s.uScIn); scUsdOut.textContent=fmt(s.uScOut); scSypIn.textContent=fmt(s.sScIn); scSypOut.textContent=fmt(s.sScOut);
+      hadiWithUsd.textContent=fmt(s.hWU); hadiPaidUsd.textContent=fmt(s.hPU); hadiWithSyp.textContent=fmt(s.hWS); hadiPaidSyp.textContent=fmt(s.hPS);
+      mustafaWithUsd.textContent=fmt(s.mWU); mustafaPaidUsd.textContent=fmt(s.mPU); mustafaWithSyp.textContent=fmt(s.mWS); mustafaPaidSyp.textContent=fmt(s.mPS);
+      rows.innerHTML=data.map((t,i)=>`<tr><td>${t.date}</td><td>${(LABELS[t.category]||[t.category])[0]}</td><td>${t.curr}</td><td>${fmt(t.amt)}</td><td>${t.note}</td><td><button class="del" onclick="delTx(${i})">حذف</button></td></tr>`).join('');
+      calcFx();
+    }
+    function delTx(i){data.splice(i,1);localStorage.setItem(KEY,JSON.stringify(data));render();}
+    txForm.addEventListener('submit',e=>{e.preventDefault();const amt=parseFloat(document.getElementById('amt').value);if(!(amt>0))return;data.unshift({category:category.value,curr:curr.value,amt,note:note.value.trim(),date:date.value});localStorage.setItem(KEY,JSON.stringify(data));e.target.reset();document.getElementById('date').valueAsDate=new Date();render();});
+    function exportJson(){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='spazio_market.json';a.click();}
+    render();
+  </script>
+
+</body></html>
